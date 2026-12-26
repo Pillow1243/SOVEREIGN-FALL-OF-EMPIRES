@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SOVEREIGN: Fall of Empires</title>
+<meta name="description" content="SOVEREIGN: Fall of Empires — a 2D real-time tactical strategy game. Command five empires, outwit rival AI generals, and conquer the continent.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♛</text></svg>">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <!-- Loading -->
+  <div id="screen-loading" class="screen active">
+    <div class="loading-wrap">
+      <div class="game-logo">SOVEREIGN</div>
+      <div class="game-sub">FALL OF EMPIRES</div>
+      <div class="loading-bar"><div id="loading-fill"></div></div>
+      <div id="loading-text">Raising the banners…</div>
+    </div>
+  </div>
+
+  <!-- Main Menu -->
+  <div id="screen-menu" class="screen">
+    <div class="menu-bg"></div>
+    <div class="menu-inner">
+      <div class="game-logo big">SOVEREIGN</div>
+      <div class="game-sub">FALL OF EMPIRES</div>
+      <div class="menu-tagline">Two armies. One continent. No mercy.</div>
+      <nav class="menu-nav">
+        <button class="menu-btn primary" data-go="quick">⚔ Quick Battle</button>
+        <button class="menu-btn" data-go="campaign">🗺 Campaign — The Fall of the Crowns</button>
+        <button class="menu-btn" data-go="tournament">🏆 Tournament</button>
+        <button class="menu-btn" data-go="survival">🛡 Survival</button>
+        <button class="menu-btn" data-go="siege">🏰 Siege Mode</button>
+        <button class="menu-btn" data-go="challenge">✦ Challenge Mode</button>
+        <button class="menu-btn" data-go="sandbox">🧪 Sandbox</button>
+        <div class="menu-row">
+          <button class="menu-btn small" data-go="codex">📜 Codex</button>
+          <button class="menu-btn small" data-go="stats">📊 Statistics</button>
+          <button class="menu-btn small" data-go="settings">⚙ Settings</button>
+        </div>
+      </nav>
+      <div class="menu-footer">
+        <span id="menu-save-line">No battles fought yet.</span>
+        <span class="ver">v1.0 · Offline · Local save</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Faction Select -->
+  <div id="screen-faction" class="screen">
+    <div class="panel-head">
+      <button class="back-btn" data-back="menu">← Back</button>
+      <h2 id="faction-title">Choose Your Faction</h2>
+      <span class="head-hint" id="faction-hint">Select the empire you will command.</span>
+    </div>
+    <div id="faction-grid" class="faction-grid"></div>
+  </div>
+
+  <!-- Commander Select -->
+  <div id="screen-commander" class="screen">
+    <div class="panel-head">
+      <button class="back-btn" data-back="faction">← Back</button>
+      <h2>Choose Your Commander</h2>
+      <span class="head-hint" id="commander-hint"></span>
+    </div>
+    <div id="commander-grid" class="commander-grid"></div>
+  </div>
+
+  <!-- Battle Config (Quick / Sandbox / Siege setup) -->
+  <div id="screen-config" class="screen">
+    <div class="panel-head">
+      <button class="back-btn" data-back="menu">← Back</button>
+      <h2 id="config-title">Battle Configuration</h2>
+      <span class="head-hint" id="config-hint"></span>
+    </div>
+    <div class="config-wrap">
+      <div class="config-col">
+        <h3>Your Army</h3>
+        <div class="cfg-row"><label>Faction</label><div id="cfg-player-faction" class="cfg-value"></div></div>
+        <div class="cfg-row"><label>Commander</label><div id="cfg-player-commander" class="cfg-value"></div></div>
+        <div class="cfg-row"><label>Battlefield</label><div id="cfg-map" class="cfg-value"></div></div>
+      </div>
+      <div class="config-col">
+        <h3>Enemy Army</h3>
+        <div class="cfg-row"><label>Faction</label><div id="cfg-enemy-faction" class="cfg-value"></div></div>
+        <div class="cfg-row"><label>Commander</label><div id="cfg-enemy-commander" class="cfg-value"></div></div>
+        <div class="cfg-row"><label>AI Difficulty</label><div id="cfg-difficulty" class="cfg-value"></div></div>
+        <div class="cfg-row"><label>AI Personality</label><div id="cfg-personality" class="cfg-value"></div></div>
+        <div class="cfg-row"><label>Match Rules</label><div id="cfg-rules" class="cfg-value"></div></div>
+      </div>
+      <div class="config-actions">
+        <button id="btn-start-battle" class="menu-btn primary big">⚔ Begin Battle</button>
+        <button id="btn-config-back" class="menu-btn">Change Faction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Campaign Map -->
+  <div id="screen-campaign" class="screen">
+    <div class="panel-head">
+      <button class="back-btn" data-back="menu">← Back</button>
+      <h2>Campaign — The Fall of the Crowns</h2>
+      <span class="head-hint" id="campaign-hint"></span>
+    </div>
+    <div class="campaign-wrap">
+      <div id="campaign-story" class="campaign-story"></div>
+      <div id="campaign-map" class="campaign-map"></div>
+    </div>
+  </div>
+
+  <!-- Mission Briefing -->
+  <div id="screen-briefing" class="screen">
+    <div class="panel-head">
+      <button class="back-btn" data-back="campaign">← Back</button>
+      <h2 id="briefing-title">Mission Briefing</h2>
+    </div>
+    <div class="briefing-wrap">
+      <div id="briefing-body" class="briefing-body"></div>
+      <div class="briefing-actions">
+        <button id="btn-briefing-start" class="menu-btn primary big">⚔ Deploy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mode setup generic (tournament/survival/siege/challenge/sandbox) -->
+  <div id="screen-mode" class="screen">
+    <div class="panel-head">
+      <button class="back-btn" data-back="menu">← Back</button>
+      <h2 id="mode-title">Mode</h2>
+      <span class="head-hint" id="mode-hint"></span>
+    </div>
+    <div id="mode-body" class="mode-body"></div>
+  </div>
+
+  <!-- Codex -->
+  <div id="screen-codex" class="screen">
+    <div class="panel-head">
+      <button class="back-btn" data-back="menu">← Back</button>
+      <h2>Codex of Empires</h2>
+      <span class="head-hint">Lore, units, commanders and tactics.</span>
+    </div>
+    <div class="codex-wrap">
+      <div class="codex-tabs" id="codex-tabs"></div>
+      <div id="codex-body" class="codex-body"></div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div id="screen-stats" class="screen">
+    <div class="panel-head">
+      <button class="back-btn" data-back="menu">← Back</button>
+      <h2>Statistics &amp; Records</h2>
+      <span class="head-hint">Your war record, kept in this browser.</span>
+    </div>
+    <div id="stats-body" class="stats-body"></div>
+  </div>
+
+  <!-- Settings -->
+  <div id="screen-settings" class="screen">
+    <div class="panel-head">
+      <button class="back-btn" data-back="menu">← Back</button>
+      <h2>Settings</h2>
+      <span class="head-hint">Audio, display and gameplay options.</span>
+    </div>
+    <div class="settings-wrap" id="settings-body"></div>
+  </div>
+
+  <!-- Battle -->
+  <div id="screen-battle" class="screen">
+    <canvas id="battle-canvas"></canvas>
+    <div id="battle-hud">
+      <div class="hud-top">
+        <div class="hud-side hud-left">
+          <div class="hud-name" id="hud-player-name">—</div>
+          <div class="hud-bar gold-bar"><span id="hud-player-gold">0</span> <em>gold</em></div>
+          <div class="hud-bar morale-bar"><div id="hud-player-morale-fill"></div><span id="hud-player-morale">50</span></div>
+          <div class="hud-bar base-bar"><div id="hud-player-base-fill"></div></div>
+        </div>
+        <div class="hud-center">
+          <div id="hud-timer">00:00</div>
+          <div id="hud-objective">Destroy the enemy citadel</div>
+          <div id="hud-points"></div>
+        </div>
+        <div class="hud-side hud-right">
+          <div class="hud-name" id="hud-enemy-name">—</div>
+          <div class="hud-bar gold-bar"><span id="hud-enemy-gold">0</span> <em>gold</em></div>
+          <div class="hud-bar morale-bar"><div id="hud-enemy-morale-fill"></div><span id="hud-enemy-morale">50</span></div>
+          <div class="hud-bar base-bar"><div id="hud-enemy-base-fill"></div></div>
+        </div>
+        <div class="hud-btns">
+          <button id="btn-pause" title="Pause (Esc)">⏸</button>
+          <button id="btn-speed" title="Game speed">1×</button>
+          <button id="btn-mute" title="Mute">🔊</button>
+        </div>
+      </div>
+      <div id="hud-message"></div>
+      <div class="hud-bottom">
+        <div class="hud-commands">
+          <div class="cmd-group">
+            <span class="cmd-label">Stance</span>
+            <button class="cmd-btn" data-stance="advance" title="Advance — units press forward">⚔ Advance</button>
+            <button class="cmd-btn active" data-stance="hold" title="Hold — units hold ground">🛡 Hold</button>
+            <button class="cmd-btn" data-stance="defend" title="Defend — defensive bonus near own half">🏰 Defend</button>
+            <button class="cmd-btn" data-stance="retreat" title="Retreat — fall back to heal">↩ Retreat</button>
+          </div>
+          <div class="cmd-group">
+            <span class="cmd-label">Formation</span>
+            <button class="cmd-btn active" data-formation="line" title="Line — balanced">≡ Line</button>
+            <button class="cmd-btn" data-formation="wedge" title="Wedge — faster, fragile">▲ Wedge</button>
+            <button class="cmd-btn" data-formation="shieldwall" title="Shieldwall — tough, slow">▣ Shieldwall</button>
+          </div>
+          <div class="cmd-group">
+            <span class="cmd-label">Focus</span>
+            <button class="cmd-btn" data-focus="all" title="Balanced across lanes">All</button>
+            <button class="cmd-btn" data-focus="0" title="Focus top lane">Top</button>
+            <button class="cmd-btn" data-focus="1" title="Focus middle lane">Mid</button>
+            <button class="cmd-btn" data-focus="2" title="Focus bottom lane">Bot</button>
+          </div>
+        </div>
+        <div class="hud-deploy">
+          <div id="deploy-cards"></div>
+          <div id="ability-bar"></div>
+        </div>
+      </div>
+      <div id="hud-tooltip" class="hidden"></div>
+    </div>
+
+    <!-- Pause overlay -->
+    <div id="pause-overlay" class="overlay hidden">
+      <div class="overlay-card">
+        <h2>Paused</h2>
+        <p class="overlay-sub">The battle waits for no one — except you.</p>
+        <button class="menu-btn primary" id="btn-resume">▶ Resume</button>
+        <button class="menu-btn" id="btn-restart">↻ Restart Battle</button>
+        <button class="menu-btn" id="btn-quit">✕ Abandon Battle</button>
+        <div class="overlay-settings">
+          <label>Music <input type="range" id="pause-music-vol" min="0" max="100"></label>
+          <label>SFX <input type="range" id="pause-sfx-vol" min="0" max="100"></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results overlay -->
+    <div id="results-overlay" class="overlay hidden">
+      <div class="overlay-card results-card">
+        <h2 id="results-title">Victory</h2>
+        <p id="results-sub" class="overlay-sub"></p>
+        <div id="results-stats"></div>
+        <div id="results-achievements"></div>
+        <button class="menu-btn primary" id="btn-results-continue">Continue</button>
+        <button class="menu-btn" id="btn-results-rematch">Rematch</button>
+        <button class="menu-btn" id="btn-results-menu">Main Menu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
